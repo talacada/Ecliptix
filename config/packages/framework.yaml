@@ -5,6 +5,10 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
+    exceptions:
+        Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException:
+            log_level: warning
+
     #esi: true
     #fragments: true
 

@@ -4,7 +4,7 @@ Never log passwords, tokens or email addresses.
 
 ## 1. Exceptions
 
-- [ ] `DomainException`: add `#[WithLogLevel]`. Child classes inherit it, and Symfony does the logging.
+- [x] `DomainException`: add `#[WithLogLevel]`. Child classes inherit it, and Symfony does the logging.
 
 ```php
 use Psr\Log\LogLevel;
@@ -15,7 +15,7 @@ use Symfony\Component\HttpKernel\Attribute\WithLogLevel;
 abstract class DomainException extends \DomainException
 ```
 
-- [ ] `GenerateShopRotationsCommand`: log inside the `catch`, because a caught exception is not logged automatically.
+- [x] `GenerateShopRotationsCommand`: log inside the `catch`, because a caught exception is not logged automatically.
 
 ```php
 } catch (Throwable $e) {
@@ -30,7 +30,7 @@ abstract class DomainException extends \DomainException
 
 ## 2. Config
 
-- [ ] `config/packages/monolog.yaml`
+- [x] `config/packages/monolog.yaml`
 
 ```yaml
 monolog:
