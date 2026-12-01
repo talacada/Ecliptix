@@ -13,12 +13,16 @@ use App\Character\Elixir\ElixirCleanUp;
 use App\Character\Elixir\MaxActiveElixirsReachedException;
 use App\Item\Definition\ElixirDefinition;
 use App\Support\Exception\ResourceNotFoundException;
+use DateMalformedStringException;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 
 /**
  * @implements ProcessorInterface<CharacterInventory, ActiveElixir>
  */
+#[WithMonologChannel('game')]
 class CharacterInventoryUseProcessor implements ProcessorInterface
 {
     public function __construct(
@@ -26,11 +30,13 @@ class CharacterInventoryUseProcessor implements ProcessorInterface
         private ActiveElixirRepository $activeElixirRepository,
         private EntityManagerInterface $entityManager,
         private ElixirCleanUp $elixirCleanUp,
+        private LoggerInterface $logger
     ) {
     }
 
     /**
      * @param CharacterInventory $data
+     * @throws DateMalformedStringException
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ActiveElixir
     {
@@ -77,7 +83,18 @@ class CharacterInventoryUseProcessor implements ProcessorInterface
             $this->entityManager->remove($data);
         }
 
+        $inventoryId = $data->getId();
+        $quantityRemaining = $data->getQuantity();
+        $itemDefinition = $data->getItem()->getDefinition()->getId();
+
         $this->entityManager->flush();
+
+        $this->logger->info('Item used', [
+            'characterId' => $character->getId(),
+            'characterInventoryId' => $inventoryId,
+            'quantity' => $quantityRemaining,
+            'itemDefinitionId' => $itemDefinition,
+        ]);
 
         return $activeElixir;
     }

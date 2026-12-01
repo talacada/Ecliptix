@@ -9,15 +9,19 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Character\Character\LoggedInCharacter;
 use App\Support\Exception\ResourceNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 
 /**
  * @implements ProcessorInterface<ActiveElixir, null>
  */
+#[WithMonologChannel('game')]
 class ActiveElixirRemoveProcessor implements ProcessorInterface
 {
     public function __construct(
         private LoggedInCharacter $loggedInCharacter,
         private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger
     ) {
     }
 
@@ -34,7 +38,16 @@ class ActiveElixirRemoveProcessor implements ProcessorInterface
 
         $character->removeActiveElixir($data);
 
+        $activeElixirId = $data->getId();
+        $elixirDefinition = $data->getElixirDefinition()->getId();
+
         $this->entityManager->flush();
+
+        $this->logger->info('Removed active elixir', [
+            'characterId' => $character->getId(),
+            'activeElixirId' => $activeElixirId,
+            'elixirDefinitionId' => $elixirDefinition,
+        ]);
 
         return null;
     }

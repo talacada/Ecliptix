@@ -9,6 +9,8 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Character\Character\LoggedInCharacter;
 use App\Support\Exception\ResourceNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 
 /**
  * @implements ProcessorInterface<CharacterInventory, null>
@@ -18,12 +20,14 @@ class CharacterInventorySellProcessor implements ProcessorInterface
     public function __construct(
         private LoggedInCharacter $loggedInCharacter,
         private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger
     ) {
     }
 
     /**
      * @param CharacterInventory $data
      */
+    #[WithMonologChannel('game')]
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
         $character = $this->loggedInCharacter->getCharacter();
@@ -49,7 +53,16 @@ class CharacterInventorySellProcessor implements ProcessorInterface
             $this->entityManager->remove($data);
         }
 
+        $inventoryId = $data->getId();
+
         $this->entityManager->flush();
+
+        $this->logger->info('Character Inventory: Sell Item #' . $data->getItem()->getId(), [
+            'characterId' => $character->getId(),
+            'characterInventoryId' => $inventoryId,
+            'goldPrice' => $data->getGoldSellPrice(),
+            'diamondPrice' => $data->getDiamondSellPrice(),
+        ]);
 
         return null;
     }

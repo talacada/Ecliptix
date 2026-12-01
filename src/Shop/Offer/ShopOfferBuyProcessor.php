@@ -19,6 +19,8 @@ use App\Shop\Rotation\ShopRotationNotAvailableException;
 use App\Support\Exception\ResourceNotFoundException;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 
 /**
  * @implements ProcessorInterface<ShopOffer, ItemViewDTO>
@@ -31,12 +33,14 @@ class ShopOfferBuyProcessor implements ProcessorInterface
         private ItemFactory $itemFactory,
         private InventoryManager $inventoryManager,
         private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger
     ) {
     }
 
     /**
      * @param ShopOffer $data
      */
+    #[WithMonologChannel('game')]
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ItemViewDTO
     {
         $character = $this->loggedInCharacter->getCharacter();
@@ -82,8 +86,17 @@ class ShopOfferBuyProcessor implements ProcessorInterface
             $this->entityManager->persist($item);
         }
 
+        $offerId = $data->getId();
+
         $this->entityManager->persist($inventory);
         $this->entityManager->flush();
+
+        $this->logger->info('Shop offer purchased', [
+            'characterId' => $character->getId(),
+            'offerId' => $offerId,
+            'goldPrice' => $data->getGoldPrice(),
+            'diamondPrice' => $data->getDiamondPrice(),
+        ]);
 
         return $itemDto;
     }

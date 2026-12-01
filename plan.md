@@ -55,7 +55,7 @@ when@prod:
 
 ## 3. Successful actions
 
-- [ ] `ShopOfferBuyProcessor`
+- [x] `ShopOfferBuyProcessor`
 
 ```php
 use Monolog\Attribute\WithMonologChannel;
@@ -96,7 +96,7 @@ Use the same pattern elsewhere: log after `flush()`.
 
 Channel `game`:
 
-- [ ] `CharacterInventorySellProcessor`: item sold
+- [x] `CharacterInventorySellProcessor`: item sold
 - [ ] `CharacterInventoryEditProcessor`: equip and unequip only
 - [ ] `CharacterInventoryUseProcessor`: elixir used
 - [ ] `ActiveElixirRemoveProcessor`: elixir removed
