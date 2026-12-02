@@ -97,22 +97,22 @@ Use the same pattern elsewhere: log after `flush()`.
 Channel `game`:
 
 - [x] `CharacterInventorySellProcessor`: item sold
-- [ ] `CharacterInventoryEditProcessor`: equip and unequip only
-- [ ] `CharacterInventoryUseProcessor`: elixir used
-- [ ] `ActiveElixirRemoveProcessor`: elixir removed
+- [x] `CharacterInventoryEditProcessor`: equip and unequip only
+- [x] `CharacterInventoryUseProcessor`: elixir used
+- [x] `ActiveElixirRemoveProcessor`: elixir removed
 
 Channel `auth`:
 
-- [ ] `RegisterProcessor`: registration
-- [ ] `LoginProcessor`: successful login
-- [ ] `VerifyEmailProcessor`: email verified
-- [ ] `RequestPasswordResetProcessor`: reset requested
-- [ ] `PasswordResetProcessor`: password reset
-- [ ] `ChangePasswordProcessor`: password changed
+- [x] `RegisterProcessor`: registration
+- [x] `LoginProcessor`: successful login
+- [x] `VerifyEmailProcessor`: email verified
+- [x] `RequestPasswordResetProcessor`: reset requested
+- [x] `PasswordResetProcessor`: password reset
+- [x] `ChangePasswordProcessor`: password changed
 
 ## 4. Security warnings (channel `auth`)
 
-- [ ] `LoginProcessor`: failed login, logged before the `throw`
+- [x] `LoginProcessor`: failed login, logged before the `throw`
 
 ```php
 if (!$character || !$this->passwordHasher->isPasswordValid($character, $data->getPassword())) {
@@ -125,7 +125,7 @@ if (!$character || !$this->passwordHasher->isPasswordValid($character, $data->ge
 }
 ```
 
-- [ ] `RateLimitSubscriber`: limit exceeded (`ip`, `route`)
+- [x] `RateLimitSubscriber`: limit exceeded (`ip`, `route`)
 
 ## 5. Check
 
