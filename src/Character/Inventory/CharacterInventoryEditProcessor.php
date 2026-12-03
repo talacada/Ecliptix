@@ -24,7 +24,7 @@ class CharacterInventoryEditProcessor implements ProcessorInterface
         private CharacterInventoryRepository $characterInventoryRepository,
         private InventoryManager $inventoryManager,
         private EntityManagerInterface $entityManager,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -117,8 +117,8 @@ class CharacterInventoryEditProcessor implements ProcessorInterface
         $this->logger->info('Character inventory edited.', [
             'characterId' => $character->getId(),
             'characterInventoryId' => $data->getId(),
-            'wasContainer' => $wasContainer,
-            'isContainer' => $data->getContainer(),
+            'wasContainer' => $wasContainer->value,
+            'isContainer' => $data->getContainer()->value,
             'quantity' => $data->getQuantity(),
             'wasPosition' => $wasPosition,
             'isPosition' => $data->getPosition(),

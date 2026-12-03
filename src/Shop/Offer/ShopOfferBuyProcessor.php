@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @implements ProcessorInterface<ShopOffer, ItemViewDTO>
  */
+#[WithMonologChannel('game')]
 class ShopOfferBuyProcessor implements ProcessorInterface
 {
     public function __construct(
@@ -33,14 +34,13 @@ class ShopOfferBuyProcessor implements ProcessorInterface
         private ItemFactory $itemFactory,
         private InventoryManager $inventoryManager,
         private EntityManagerInterface $entityManager,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
     ) {
     }
 
     /**
      * @param ShopOffer $data
      */
-    #[WithMonologChannel('game')]
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ItemViewDTO
     {
         $character = $this->loggedInCharacter->getCharacter();

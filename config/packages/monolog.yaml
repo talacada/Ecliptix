@@ -36,6 +36,12 @@ when@test:
                 excluded_http_codes: [404, 405]
                 channels: ["!event", "!deprecation", "!auth", "!game"]
                 buffer_size: 50
+            business:
+                type: rotating_file
+                max_files: 3
+                channels: [ auth, game ]
+                path: "%kernel.logs_dir%/business.%kernel.environment%.log"
+                level: info
             nested:
                 type: rotating_file
                 max_files: 1

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Character\Character;
 
-use App\Support\Exception\ResourceNotFoundException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 

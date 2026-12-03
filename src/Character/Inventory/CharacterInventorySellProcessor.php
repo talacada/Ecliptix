@@ -15,19 +15,19 @@ use Psr\Log\LoggerInterface;
 /**
  * @implements ProcessorInterface<CharacterInventory, null>
  */
+#[WithMonologChannel('game')]
 class CharacterInventorySellProcessor implements ProcessorInterface
 {
     public function __construct(
         private LoggedInCharacter $loggedInCharacter,
         private EntityManagerInterface $entityManager,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
     ) {
     }
 
     /**
      * @param CharacterInventory $data
      */
-    #[WithMonologChannel('game')]
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
         $character = $this->loggedInCharacter->getCharacter();
@@ -39,29 +39,30 @@ class CharacterInventorySellProcessor implements ProcessorInterface
         $isStackable = $data->getItem()->getDefinition()->isStackable();
 
         if ($isStackable && $data->getQuantity() > 1) {
-            $willGetGold = $data->removeGoldSellPriceByUnits(1);
-            $willGetDia = $data->removeDiamondSellPriceByUnits(1);
-            $character->addGold($willGetGold);
-            $character->addDiamonds($willGetDia);
-
+            $soldGold = $data->removeGoldSellPriceByUnits(1);
+            $soldDiamonds = $data->removeDiamondSellPriceByUnits(1);
             $data->removeQuantity(1);
         } else {
-            $character->addGold($data->getGoldSellPrice());
-            $character->addDiamonds($data->getDiamondSellPrice());
-
+            $soldGold = $data->getGoldSellPrice();
+            $soldDiamonds = $data->getDiamondSellPrice();
             $this->entityManager->remove($data->getItem());
             $this->entityManager->remove($data);
         }
 
+        $character->addGold($soldGold);
+        $character->addDiamonds($soldDiamonds);
+
         $inventoryId = $data->getId();
+        $itemId = $data->getItem()->getId();
 
         $this->entityManager->flush();
 
-        $this->logger->info('Character Inventory: Sell Item #' . $data->getItem()->getId(), [
+        $this->logger->info('Item sold', [
             'characterId' => $character->getId(),
             'characterInventoryId' => $inventoryId,
-            'goldPrice' => $data->getGoldSellPrice(),
-            'diamondPrice' => $data->getDiamondSellPrice(),
+            'itemId' => $itemId,
+            'goldPrice' => $soldGold,
+            'diamondPrice' => $soldDiamonds,
         ]);
 
         return null;

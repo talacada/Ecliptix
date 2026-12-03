@@ -84,9 +84,8 @@ readonly class RequestPasswordResetProcessor implements ProcessorInterface
 
         $this->bus->dispatch(new SendEmailMessage($email));
 
-        $this->logger->warning('Password reset token has been sent', [
-            'characterId' => $data->getCharacter()->getId(),
-            'token' => $newToken->getToken(),
+        $this->logger->info('Password reset token has been sent', [
+            'characterId' => $character->getId(),
         ]);
 
         return new JsonResponse(

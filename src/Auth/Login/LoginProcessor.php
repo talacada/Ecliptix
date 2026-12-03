@@ -24,7 +24,7 @@ readonly class LoginProcessor implements ProcessorInterface
         private UserPasswordHasherInterface $passwordHasher,
         private JWTTokenManagerInterface $jwtManager,
         private LoggerInterface $logger,
-        private RequestStack $requestStack
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -50,7 +50,7 @@ readonly class LoginProcessor implements ProcessorInterface
 
         if (false === $character->isEmailVerified()) {
             $this->logger->warning('Logging in without verified email', [
-                'characterId' => $character?->getId(),
+                'characterId' => $character->getId(),
                 'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
             ]);
             throw new EmailNotVerifiedException();
@@ -58,8 +58,8 @@ readonly class LoginProcessor implements ProcessorInterface
 
         $token = $this->jwtManager->create($character);
 
-        $this->logger->warning('User logged in', [
-            'characterId' => $character?->getId(),
+        $this->logger->info('User logged in', [
+            'characterId' => $character->getId(),
             'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
         ]);
 

@@ -27,7 +27,7 @@ class PasswordResetProcessor implements ProcessorInterface
         private PasswordResetTokenRepository $passwordResetTokenRepository,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
-        private RequestStack $requestStack
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -40,9 +40,7 @@ class PasswordResetProcessor implements ProcessorInterface
 
         if (null === $token) {
             $this->logger->warning('Password reset token not found', [
-                'characterId' => $data->getCharacter()->getId(),
-                'token' => $data->getToken(),
-                'ip' => $this->requestStack->getCurrentRequest()?->getClientIp()
+                'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
             ]);
 
             throw new InvalidTokenException();
@@ -59,9 +57,8 @@ class PasswordResetProcessor implements ProcessorInterface
 
         $this->entityManager->flush();
 
-        $this->logger->warning('Password reset token used', [
-            'characterId' => $data->getCharacter()->getId(),
-            'token' => $data->getToken(),
+        $this->logger->info('Password reset token used', [
+            'characterId' => $character->getId(),
         ]);
 
         return new JsonResponse(

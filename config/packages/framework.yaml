@@ -8,6 +8,12 @@ framework:
     exceptions:
         Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException:
             log_level: warning
+        ApiPlatform\Validator\Exception\ValidationException:
+            log_level: info
+        Symfony\Component\Serializer\Exception\NotNormalizableValueException:
+            log_level: info
+        Symfony\Component\Serializer\Exception\MissingConstructorArgumentsException:
+            log_level: info
 
     #esi: true
     #fragments: true

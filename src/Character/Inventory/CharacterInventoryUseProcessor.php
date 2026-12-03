@@ -30,12 +30,13 @@ class CharacterInventoryUseProcessor implements ProcessorInterface
         private ActiveElixirRepository $activeElixirRepository,
         private EntityManagerInterface $entityManager,
         private ElixirCleanUp $elixirCleanUp,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
     ) {
     }
 
     /**
      * @param CharacterInventory $data
+     *
      * @throws DateMalformedStringException
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ActiveElixir

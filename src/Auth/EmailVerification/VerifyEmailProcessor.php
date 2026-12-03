@@ -25,7 +25,7 @@ class VerifyEmailProcessor implements ProcessorInterface
         private EmailVerificationTokenRepository $emailVerificationTokenRepository,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
-        private RequestStack $requestStack
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -38,9 +38,7 @@ class VerifyEmailProcessor implements ProcessorInterface
 
         if (null === $dbToken) {
             $this->logger->warning('Email verification failed', [
-                'characterId' => $data->getCharacter()->getId(),
                 'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
-                'token' => $data->getToken()
             ]);
             throw new InvalidTokenException();
         }
@@ -50,9 +48,8 @@ class VerifyEmailProcessor implements ProcessorInterface
 
         $this->entityManager->flush();
 
-        $this->logger->warning('Email verified successfully', [
-            'characterId' => $data->getCharacter()->getId(),
-            'token' => $data->getToken()
+        $this->logger->info('Email verified successfully', [
+            'characterId' => $dbToken->getCharacter()->getId(),
         ]);
 
         return new JsonResponse(

@@ -25,7 +25,7 @@ class ChangePasswordProcessor implements ProcessorInterface
         private UserPasswordHasherInterface $passwordHasher,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
-        private RequestStack $requestStack
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -48,9 +48,9 @@ class ChangePasswordProcessor implements ProcessorInterface
         $entityManager->persist($character);
         $entityManager->flush();
 
-        $this->logger->warning('Password changed', [
-            'characterId' => $data->getCharacter()->getId(),
-            'ip' => $this->requestStack->getCurrentRequest()?->getClientIp()
+        $this->logger->info('Password changed', [
+            'characterId' => $character->getId(),
+            'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
         ]);
 
         return $character;

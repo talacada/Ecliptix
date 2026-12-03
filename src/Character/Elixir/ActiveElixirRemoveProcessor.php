@@ -21,7 +21,7 @@ class ActiveElixirRemoveProcessor implements ProcessorInterface
     public function __construct(
         private LoggedInCharacter $loggedInCharacter,
         private EntityManagerInterface $entityManager,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
     ) {
     }
 
