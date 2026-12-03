@@ -19,7 +19,7 @@ class LoggedInCharacter
         $character = $this->security->getUser();
 
         if (!$character instanceof Character) {
-            throw new UnauthorizedHttpException('Not authenticated');
+            throw new UnauthorizedHttpException('Bearer', 'Not authenticated.');
         }
 
         return $character;

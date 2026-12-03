@@ -10,10 +10,13 @@ use App\Character\Character\LoggedInCharacter;
 use App\Item\Definition\ElixirDefinition;
 use App\Support\Exception\ResourceNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 
 /**
  * @implements ProcessorInterface<CharacterInventory, CharacterInventory>
  */
+#[WithMonologChannel('game')]
 class CharacterInventoryEditProcessor implements ProcessorInterface
 {
     public function __construct(
@@ -21,6 +24,7 @@ class CharacterInventoryEditProcessor implements ProcessorInterface
         private CharacterInventoryRepository $characterInventoryRepository,
         private InventoryManager $inventoryManager,
         private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -109,6 +113,16 @@ class CharacterInventoryEditProcessor implements ProcessorInterface
         }
 
         $this->entityManager->flush();
+
+        $this->logger->info('Character inventory edited.', [
+            'characterId' => $character->getId(),
+            'characterInventoryId' => $data->getId(),
+            'wasContainer' => $wasContainer->value,
+            'isContainer' => $data->getContainer()->value,
+            'quantity' => $data->getQuantity(),
+            'wasPosition' => $wasPosition,
+            'isPosition' => $data->getPosition(),
+        ]);
 
         return $data;
     }

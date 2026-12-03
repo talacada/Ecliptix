@@ -9,6 +9,8 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Character\Character\CharacterRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -20,6 +22,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * @implements ProcessorInterface<RequestPasswordResetInput, JsonResponse>
  */
+#[WithMonologChannel('auth')]
 readonly class RequestPasswordResetProcessor implements ProcessorInterface
 {
     public function __construct(
@@ -31,6 +34,7 @@ readonly class RequestPasswordResetProcessor implements ProcessorInterface
         private string $mailerFrom,
         #[Autowire(env: 'FRONTEND_URL')]
         private string $frontEndUrl,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -79,6 +83,10 @@ readonly class RequestPasswordResetProcessor implements ProcessorInterface
             ]);
 
         $this->bus->dispatch(new SendEmailMessage($email));
+
+        $this->logger->info('Password reset token has been sent', [
+            'characterId' => $character->getId(),
+        ]);
 
         return new JsonResponse(
             ['message' => 'If the email exists, a reset link has been sent.'],

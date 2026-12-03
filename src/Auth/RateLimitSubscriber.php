@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\ControllerEvent;
@@ -11,6 +13,7 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 
+#[WithMonologChannel('auth')]
 class RateLimitSubscriber implements EventSubscriberInterface
 {
     public function __construct(
@@ -22,6 +25,8 @@ class RateLimitSubscriber implements EventSubscriberInterface
 
         #[Autowire(service: 'limiter.password_reset_limiter')]
         private RateLimiterFactory $passwordResetLimiter,
+
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -53,6 +58,10 @@ class RateLimitSubscriber implements EventSubscriberInterface
         $limit = $limiter->create($ip)->consume(1);
 
         if (!$limit->isAccepted()) {
+            $this->logger->warning('IP address rate limited', [
+                'ip' => $ip,
+            ]);
+
             throw new TooManyRequestsHttpException(retryAfter: $limit->getRetryAfter()->getTimestamp() - time(), message: 'Too many attempts. Try again later.');
         }
     }
