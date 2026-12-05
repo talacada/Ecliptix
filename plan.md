@@ -26,20 +26,14 @@ API contract does not change: same routes, `DELETE /api/character` still returns
 | `email` and `username` stay reserved after delete | Restore can never collide. Reuse would need partial unique indexes.                                                                                                                                                                                             |
 | Character's children stay untouched               | A later restore returns the character complete.                                                                                                                                                                                                                 |
 
-## Phase 0: understand and pin current behaviour
-
-- [ ] Read the Doctrine docs on SQL filters.
-- [ ] Read `testDeleteMineCharacterDeletesUserAccount` in `src/Character/Character/CharacterApiTest.php`.
-- [ ] Write a test: delete a character that has inventory, an active elixir, a shop rotation and is someone else's friend. Note what happens today.
-
 ## Phase 1: shared mechanism (`src/Support/SoftDelete/`)
 
-- [ ] `interface SoftDeletableInterface` with `softDelete()`, `isDeleted()`, `getDeletedAt()`.
-- [ ] `trait SoftDeletableTrait`
+- [x] `interface SoftDeletableInterface` with `softDelete()`, `isDeleted()`, `getDeletedAt()`.
+- [x] `trait SoftDeletableTrait`
   - nullable `DateTimeImmutable $deletedAt` column
-  - `softDelete()`: set the time only if not already deleted
-- [ ] `class SoftDeleteFilter extends SQLFilter`
-  - `addFilterConstraint()`: if the entity does not implement the interface, return an empty string; otherwise return "`<alias>`.deleted_at IS NULL"
+  - [ ] `softDelete()`: set the time only if not already deleted
+- [x] `class SoftDeleteFilter extends SQLFilter`
+  - [ ] `addFilterConstraint()`: if the entity does not implement the interface, return an empty string; otherwise return "`<alias>`.deleted_at IS NULL"
 - [ ] Register the filter in `config/packages/doctrine.yaml` under `orm.filters`, enabled by default.
 - [ ] Unit test for the trait (`*UnitTest.php`).
 - [ ] `git add` the new files.
