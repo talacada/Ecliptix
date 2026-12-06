@@ -12,17 +12,18 @@ trait SoftDeletableTrait
 
     public function softDelete(): void
     {
-        // pokud už je smazaný, nic nedělej
-        // jinak ulož aktuální čas
+        if ($this->deletedAt === null) {
+            $this->deletedAt = new DateTimeImmutable();
+        }
     }
 
     public function isDeleted(): bool
     {
-        // odvoď z $deletedAt
+        return $this->deletedAt !== null;
     }
 
     public function getDeletedAt(): ?DateTimeImmutable
     {
-        // vrať hodnotu
+        return $this->deletedAt;
     }
 }

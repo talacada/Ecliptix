@@ -31,12 +31,12 @@ API contract does not change: same routes, `DELETE /api/character` still returns
 - [x] `interface SoftDeletableInterface` with `softDelete()`, `isDeleted()`, `getDeletedAt()`.
 - [x] `trait SoftDeletableTrait`
   - nullable `DateTimeImmutable $deletedAt` column
-  - [ ] `softDelete()`: set the time only if not already deleted
+  - [x] `softDelete()`: set the time only if not already deleted
 - [x] `class SoftDeleteFilter extends SQLFilter`
-  - [ ] `addFilterConstraint()`: if the entity does not implement the interface, return an empty string; otherwise return "`<alias>`.deleted_at IS NULL"
-- [ ] Register the filter in `config/packages/doctrine.yaml` under `orm.filters`, enabled by default.
-- [ ] Unit test for the trait (`*UnitTest.php`).
-- [ ] `git add` the new files.
+  - [x] `addFilterConstraint()`: if the entity does not implement the interface, return an empty string; otherwise return "`<alias>`.deleted_at IS NULL"
+- [x] Register the filter in `config/packages/doctrine.yaml` under `orm.filters`, enabled by default.
+- [x] Unit test for the trait (`*UnitTest.php`).
+- [x] `git add` the new files.
 
 ## Phase 2: `Item`
 

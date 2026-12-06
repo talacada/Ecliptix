@@ -10,6 +10,9 @@ class SoftDeleteFilter extends SQLFilter
 
     public function addFilterConstraint(ClassMetadata $targetEntity, string $targetTableAlias): string
     {
-        // TODO: Implement addFilterConstraint() method.
+        if ($targetEntity->reflClass->implementsInterface(SoftDeletableInterface::class)) {
+            return "{$targetTableAlias}.{$targetEntity->getColumnName('deletedAt')} IS NULL";
+        }
+        return "";
     }
 }
