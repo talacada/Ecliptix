@@ -10,8 +10,10 @@ use App\Item\Definition\ElixirDefinitionFactory;
 use App\Item\Definition\ElixirTypeEnum;
 use App\Item\Definition\ItemDefinitionFactory;
 use App\Item\Definition\ItemSlotEnum;
+use App\Item\Item\Item;
 use App\Item\Item\ItemFactory;
 use App\Tests\Support\AbstractApiTestCase;
+use App\Tests\Support\SoftDeleteAssertionsTrait;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
@@ -21,6 +23,8 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 class CharacterInventoryApiTest extends AbstractApiTestCase
 {
+    use SoftDeleteAssertionsTrait;
+
     public function testGetInventoryRequiresAuthentication(): void
     {
         $client = static::createClient();
@@ -580,5 +584,68 @@ class CharacterInventoryApiTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
         $characterData = $characterResponse->toArray(false);
         $this->assertCount(3, $characterData['activeElixirs']);
+    }
+
+    public function testSellLastUnitSoftDeletesItem(): void
+    {
+        $character = CharacterFactory::createOne();
+        $inventory = CharacterInventoryFactory::createOne([
+            'character' => $character,
+            'container' => InventoryContainerEnum::Backpack,
+            'item' => ItemFactory::createOne([
+                'definition' => ItemDefinitionFactory::createOne([
+                    'desiredSlot' => ItemSlotEnum::Helmet,
+                ]),
+            ]),
+        ]);
+        $itemId = $inventory->getItem()->getId();
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/sell');
+        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->assertSoftDeleted(Item::class, $itemId);
+        CharacterInventoryFactory::assert()->count(0, ['character' => $character]);
+    }
+
+    public function testUseLastElixirSoftDeletesItem(): void
+    {
+        $character = CharacterFactory::createOne();
+        $inventory = CharacterInventoryFactory::createOne([
+            'character' => $character,
+            'container' => InventoryContainerEnum::Backpack,
+            'quantity' => 1,
+            'item' => ItemFactory::createOne([
+                'definition' => ElixirDefinitionFactory::createOne(),
+            ]),
+        ]);
+        $itemId = $inventory->getItem()->getId();
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/use');
+        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->assertSoftDeleted(Item::class, $itemId);
+        CharacterInventoryFactory::assert()->count(0, ['character' => $character]);
+    }
+
+    public function testSellOneUnitFromStackDoesNotDeleteItem(): void
+    {
+        $character = CharacterFactory::createOne();
+        $inventory = CharacterInventoryFactory::createOne([
+            'character' => $character,
+            'container' => InventoryContainerEnum::Backpack,
+            'quantity' => 2,
+            'item' => ItemFactory::createOne([
+                'definition' => ElixirDefinitionFactory::createOne(),
+            ]),
+        ]);
+        $itemId = $inventory->getItem()->getId();
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/sell');
+        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->assertNotSoftDeleted(Item::class, $itemId);
     }
 }
