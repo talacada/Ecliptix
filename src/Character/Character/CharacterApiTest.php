@@ -7,12 +7,20 @@ namespace App\Character\Character;
 use App\Character\Appearance\AppearanceOptionFactory;
 use App\Character\Appearance\AppearanceTypeEnum;
 use App\Character\Appearance\RaceFactory;
+use App\Character\Elixir\ActiveElixirFactory;
+use App\Character\Friends\FriendRelationRepository;
+use App\Character\Inventory\CharacterInventoryFactory;
+use App\Character\Inventory\InventoryContainerEnum;
+use App\Shop\Rotation\ShopRotationFactory;
 use App\Support\Economy\GameCostEnum;
 use App\Tests\Support\AbstractApiTestCase;
+use App\Tests\Support\SoftDeleteAssertionsTrait;
 use Symfony\Component\HttpFoundation\Response;
 
 class CharacterApiTest extends AbstractApiTestCase
 {
+    use SoftDeleteAssertionsTrait;
+
     public function testGetMineCharacterRequiresAuthentication(): void
     {
         $client = static::createClient();
@@ -216,7 +224,41 @@ class CharacterApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('detail', $data);
         $this->assertSame('Invalid credentials', $data['detail']);
 
-        $this->assertNull(CharacterFactory::repository()->find($character->getId()));
+        $this->assertSoftDeleted(Character::class, $character->getId());
+    }
+
+    public function testDeleteMineCharacterKeepsItsChildren(): void
+    {
+        $character = CharacterFactory::createOne();
+        $friend = CharacterFactory::createOne();
+        CharacterInventoryFactory::createOne([
+            'character' => $character,
+            'container' => InventoryContainerEnum::Backpack,
+        ]);
+        ActiveElixirFactory::createOne(['character' => $character]);
+        ShopRotationFactory::createOne(['character' => $character]);
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('POST', '/api/friends/'.$friend->getId(), [
+            'json' => ['container' => 'equipped'],
+        ]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $characterId = $character->getId();
+
+        $client->request('DELETE', '/api/character');
+        $this->assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+
+        $this->assertSoftDeleted(Character::class, $characterId);
+        $this->assertNotSoftDeleted(Character::class, $friend->getId());
+
+        CharacterInventoryFactory::assert()->count(1, ['character' => $characterId]);
+        ActiveElixirFactory::assert()->count(1, ['character' => $characterId]);
+        ShopRotationFactory::assert()->count(1, ['character' => $characterId]);
+        $this->assertSame(
+            1,
+            static::getContainer()->get(FriendRelationRepository::class)->count(['character' => $characterId]),
+        );
     }
 
     public function testEmptyPatchWontConsumeDiamonds(): void

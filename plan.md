@@ -40,22 +40,22 @@ API contract does not change: same routes, `DELETE /api/character` still returns
 
 ## Phase 2: `Item`
 
-- [ ] `Item implements SoftDeletableInterface`, `use SoftDeletableTrait`.
-- [ ] `make migration`, review the SQL, `make migrate`.
-- [ ] `CharacterInventorySellProcessor`: replace `remove($data->getItem())` with soft delete. The inventory row is still removed.
-- [ ] `CharacterInventoryUseProcessor`: the same.
-- [ ] Test: after selling, the item is not found normally, but exists with the filter disabled and has `deletedAt`.
-- [ ] Test: the same after using the last elixir.
-- [ ] Test: selling one unit of a stack does not delete the item.
+- [x] `Item implements SoftDeletableInterface`, `use SoftDeletableTrait`.
+- [x] `make migration`, review the SQL, `make migrate`.
+- [x] `CharacterInventorySellProcessor`: replace `remove($data->getItem())` with soft delete. The inventory row is still removed.
+- [x] `CharacterInventoryUseProcessor`: the same.
+- [x] Test: after selling, the item is not found normally, but exists with the filter disabled and has `deletedAt`.
+- [x] Test: the same after using the last elixir.
+- [x] Test: selling one unit of a stack does not delete the item.
 
 Note: once the inventory row is gone, a deleted `Item` no longer says who owned it. If you want that history, it needs its own design (for example a transaction log).
 
 ## Phase 3: `Character`
 
-- [ ] `Character implements SoftDeletableInterface`, `use SoftDeletableTrait`, no serialization group on `deletedAt`.
-- [ ] Migration.
-- [ ] `class CharacterDeleteProcessor implements ProcessorInterface` in `src/Character/Character/`: call `softDelete()`, flush, log.
-- [ ] Set it as `processor` on the `Delete` operation.
+- [x] `Character implements `SoftDeletableInterface`, `use SoftDeletableTrait`, no serialization group on `deletedAt`.
+- [x] Migration.
+- [x] `class CharacterDeleteProcessor implements ProcessorInterface` in `src/Character/Character/`: call `softDelete()`, flush, log.
+- [x] Set it as `processor` on the `Delete` operation.
 - [ ] Extend the existing delete test: row still exists with the filter disabled, children are still there.
 
 ## Phase 4: consequences of a deleted `Character`

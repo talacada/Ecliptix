@@ -14,6 +14,8 @@ use App\Character\Elixir\ActiveElixir;
 use App\Character\Friends\FriendRelation;
 use App\Character\Inventory\CharacterInventory;
 use App\Shop\Rotation\ShopRotation;
+use App\Support\SoftDelete\SoftDeletableInterface;
+use App\Support\SoftDelete\SoftDeletableTrait;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -53,6 +55,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: 'is_granted("ROLE_USER")',
             read: true,
             provider: MineCharacterProvider::class,
+            processor: DeleteCharacterProcessor::class,
         ),
     ],
     normalizationContext: ['groups' => [self::READ_GROUP]],
@@ -61,8 +64,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'character')]
 #[UniqueEntity(fields: ['username'], groups: ['Default', self::UPDATE_GROUP])]
 #[UniqueEntity(fields: ['email'])]
-class Character implements PasswordAuthenticatedUserInterface, UserInterface
+class Character implements PasswordAuthenticatedUserInterface, UserInterface, SoftDeletableInterface
 {
+    use SoftDeletableTrait;
     public const string READ_GROUP = 'character:read';
     public const string READ_PUBLIC_GROUP = 'character:public:read';
     public const string UPDATE_GROUP = 'update:read';
