@@ -62,8 +62,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 )]
 #[ORM\Entity(repositoryClass: CharacterRepository::class)]
 #[ORM\Table(name: 'character')]
-#[UniqueEntity(fields: ['username'], groups: ['Default', self::UPDATE_GROUP])]
-#[UniqueEntity(fields: ['email'])]
+#[UniqueEntity(fields: ['username'], groups: ['Default', self::UPDATE_GROUP], repositoryMethod: 'findByIncludingDeleted')]
+#[UniqueEntity(fields: ['email'], repositoryMethod: 'findByIncludingDeleted')]
 class Character implements PasswordAuthenticatedUserInterface, UserInterface, SoftDeletableInterface
 {
     use SoftDeletableTrait;

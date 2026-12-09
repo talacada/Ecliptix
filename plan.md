@@ -56,7 +56,7 @@ Note: once the inventory row is gone, a deleted `Item` no longer says who owned 
 - [x] Migration.
 - [x] `class CharacterDeleteProcessor implements ProcessorInterface` in `src/Character/Character/`: call `softDelete()`, flush, log.
 - [x] Set it as `processor` on the `Delete` operation.
-- [ ] Extend the existing delete test: row still exists with the filter disabled, children are still there.
+- [x] Extend the existing delete test: row still exists with the filter disabled, children are still there.
 
 ## Phase 4: consequences of a deleted `Character`
 

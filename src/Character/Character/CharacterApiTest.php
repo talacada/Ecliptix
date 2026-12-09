@@ -197,6 +197,35 @@ class CharacterApiTest extends AbstractApiTestCase
         $this->assertSame(10, $data['diamonds']);
     }
 
+    public function testPatchMineCharacterFailsWithUsernameOfDeletedCharacter(): void
+    {
+        CharacterFactory::new()->deleted()->create(['username' => 'DELETED_NAME']);
+
+        $character = CharacterFactory::createOne([
+            'username' => 'normal',
+            'diamonds' => 10,
+        ]);
+
+        $client = static::createAuthenticatedClient($character);
+
+        $client->request('PATCH', '/api/character', [
+            'headers' => [
+                'Content-Type' => 'application/merge-patch+json',
+            ],
+            'json' => [
+                'username' => 'DELETED_NAME',
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $response = $client->request('GET', '/api/character');
+
+        $data = $response->toArray(false);
+        $this->assertSame('normal', $data['username']);
+        $this->assertSame(10, $data['diamonds']);
+    }
+
     public function testDeleteMineCharacterDeletesUserAccount(): void
     {
         $character = CharacterFactory::new()->withPassword('TestPassword123')->create();
