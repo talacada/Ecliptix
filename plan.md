@@ -63,19 +63,19 @@ Note: once the inventory row is gone, a deleted `Item` no longer says who owned 
 Write the test first for each. The expectations about current framework behaviour are assumptions until a test confirms them.
 
 ### Auth
-- [ ] Login returns the same error as invalid credentials.
-- [ ] A previously issued JWT returns 401.
-- [ ] Password reset request returns the usual neutral message and creates no token.
-- [ ] Reset password and verify email with an old token fail cleanly, not with 500. The DB `onDelete: 'CASCADE'` no longer fires, so the token survives.
+- [x] Login returns the same error as invalid credentials.
+- [x] A previously issued JWT returns 401.
+- [x] Password reset request returns the usual neutral message and creates no token.
+- [x] Reset password and verify email with an old token fail cleanly, not with 500. The DB `onDelete: 'CASCADE'` no longer fires, so the token survives.
 
 ### Uniqueness
 The filter also hides deleted rows from `findOneBy` and `UniqueEntity`, while the DB unique index still sees them. Expected result without a fix: 500.
 
-- [ ] Test: register with a deleted character's email, then with its username.
-- [ ] Test: `PATCH /api/character` to a deleted character's username.
-- [ ] `CharacterRepository`: a method that checks whether an email or username is taken, **including deleted** rows. Disable the filter and re-enable it in `finally`.
-- [ ] Use it in `RegisterProcessor`.
-- [ ] Point `UniqueEntity` at it with the `repositoryMethod` option.
+- [x] Test: register with a deleted character's email, then with its username.
+- [x] Test: `PATCH /api/character` to a deleted character's username.
+- [x] `CharacterRepository`: a method that checks whether an email or username is taken, **including deleted** rows. Disable the filter and re-enable it in `finally`.
+- [x] Use it in `RegisterProcessor`.
+- [x] Point `UniqueEntity` at it with the `repositoryMethod` option.
 
 ### Visibility to other players
 - [ ] `GET /api/character/{id}` returns 404.

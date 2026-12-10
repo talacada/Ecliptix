@@ -23,6 +23,8 @@ class EmailVerificationTokenRepository extends ServiceEntityRepository
         $tokenValue = $token instanceof EmailVerificationToken ? $token->getToken() : $token;
 
         return $this->createQueryBuilder('t')
+            ->innerJoin('t.character', 'c')
+            ->addSelect('c')
             ->andWhere('t.token = :token')
             ->andWhere('t.expires_at > :now')
             ->andWhere('t.used_at IS NULL')
