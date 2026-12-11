@@ -78,10 +78,10 @@ The filter also hides deleted rows from `findOneBy` and `UniqueEntity`, while th
 - [x] Point `UniqueEntity` at it with the `repositoryMethod` option.
 
 ### Visibility to other players
-- [ ] `GET /api/character/{id}` returns 404.
-- [ ] Adding a deleted character as a friend returns not found.
-- [ ] Leaderboard entries, ranks and total count skip deleted characters.
-- [ ] `GET /api/friends`, `GET /api/friends/{id}` and `GET /api/character` when a friend is deleted. Relations pointing at a hidden row may throw `EntityNotFoundException`. Filter them out in the query, keep the relation in the DB.
+- [x] `GET /api/character/{id}` returns 404.
+- [x] Adding a deleted character as a friend returns not found.
+- [x] Leaderboard entries, ranks and total count skip deleted characters.
+- [x] `GET /api/friends`, `GET /api/friends/{id}` and `GET /api/character` when a friend is deleted. Relations pointing at a hidden row may throw `EntityNotFoundException`. Filter them out in the query, keep the relation in the DB.
 - [ ] Daily shop rotation command skips deleted characters.
 
 ## Phase 5: finish

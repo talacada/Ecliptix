@@ -181,4 +181,51 @@ class FriendsApiTest extends AbstractApiTestCase
         $client->request('DELETE', '/api/friends/'. 1);
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
+
+    public function testDeletedFriendIsHiddenFromFriendsList(): void
+    {
+        $character = CharacterFactory::createOne();
+        $activeFriend = CharacterFactory::createOne();
+        $deletedFriend = CharacterFactory::new()->deleted()->create();
+        FriendRelationFactory::createOne(['character' => $character, 'friend' => $activeFriend]);
+        FriendRelationFactory::createOne(['character' => $character, 'friend' => $deletedFriend]);
+
+        $client = static::createAuthenticatedClient($character);
+        $response = $client->request('GET', '/api/friends');
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertJsonContains(['totalItems' => 1]);
+        $data = $response->toArray(false);
+        $this->assertSame('/api/character/'.$activeFriend->getId(), $data['member'][0]['friend']);
+    }
+
+    public function testRelationWithDeletedFriendReturnsNotFound(): void
+    {
+        $character = CharacterFactory::createOne();
+        $deletedFriend = CharacterFactory::new()->deleted()->create();
+        $relation = FriendRelationFactory::createOne(['character' => $character, 'friend' => $deletedFriend]);
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('GET', '/api/friends/'.$relation->getId());
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testDeletedFriendDoesNotBreakGetMineCharacter(): void
+    {
+        $character = CharacterFactory::createOne();
+        $activeFriend = CharacterFactory::createOne();
+        $deletedFriend = CharacterFactory::new()->deleted()->create();
+        $activeRelation = FriendRelationFactory::createOne(['character' => $character, 'friend' => $activeFriend]);
+        FriendRelationFactory::createOne(['character' => $character, 'friend' => $deletedFriend]);
+
+        $client = static::createAuthenticatedClient($character);
+        $response = $client->request('GET', '/api/character');
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertSame(
+            ['/api/friends/'.$activeRelation->getId()],
+            $response->toArray(false)['friendsCollection'],
+        );
+    }
 }
