@@ -50,4 +50,11 @@ final class CharacterFactory extends PersistentObjectFactory
             'passwordHash' => $this->passwordHasher->hashPassword(new Character(), $plainPassword),
         ]);
     }
+
+    public function deleted(): self
+    {
+        return $this->afterInstantiate(static function (Character $character): void {
+            $character->softDelete();
+        });
+    }
 }

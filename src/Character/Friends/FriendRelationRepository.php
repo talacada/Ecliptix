@@ -52,4 +52,26 @@ class FriendRelationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * Relations of the character whose friend is not soft-deleted.
+     *
+     * The inner join is subject to the soft delete filter, so deleted friends drop out of the result.
+     *
+     * @return list<FriendRelation>
+     */
+    public function findWithVisibleFriend(Character $character): array
+    {
+        /** @var list<FriendRelation> $result */
+        $result = $this->createQueryBuilder('fr')
+            ->innerJoin('fr.friend', 'f')
+            ->addSelect('f')
+            ->andWhere('fr.character = :character')
+            ->setParameter('character', $character)
+            ->orderBy('fr.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $result;
+    }
 }

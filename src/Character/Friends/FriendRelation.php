@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use App\Character\Character\Character;
 use App\Support\Infrastructure\Api\CurrentUserScope;
+use App\Support\Infrastructure\Api\ExcludeDeletedRelation;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -36,6 +37,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     ],
 )]
 #[CurrentUserScope('character')]
+#[ExcludeDeletedRelation('friend')]
 #[ORM\Entity(repositoryClass: FriendRelationRepository::class)]
 #[ORM\Table(name: 'friend_relation')]
 #[ORM\UniqueConstraint(columns: ['character_id', 'friend_id'])]

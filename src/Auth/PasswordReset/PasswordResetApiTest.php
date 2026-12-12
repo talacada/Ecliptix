@@ -182,4 +182,21 @@ class PasswordResetApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('description', $data);
         $this->assertSame('token: Token is not valid', $data['description']);
     }
+
+    public function testPasswordResetFailsWithTokenOfDeletedCharacter(): void
+    {
+        $character = CharacterFactory::new()->deleted()->create(['email' => 'gone@ecliptix.com']);
+        $token = PasswordResetTokenFactory::createOne(['character' => $character]);
+
+        $client = static::createClient();
+
+        $client->request('POST', '/api/auth/password-reset', [
+            'json' => [
+                'password' => 'NewPassword1',
+                'token' => $token->getToken(),
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
 }

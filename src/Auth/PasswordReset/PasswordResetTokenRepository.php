@@ -32,6 +32,9 @@ class PasswordResetTokenRepository extends ServiceEntityRepository
     public function getByToken(string $token): ?PasswordResetToken
     {
         return $this->createQueryBuilder('p')
+            ->innerJoin('p.character', 'c')
+            //This will add Character to select and will be applied the SoftDeletedFilter that won't allow to select deleted characters
+            ->addSelect('c')
             ->andWhere('p.token = :token')
             ->andWhere('p.used_at IS NULL')
             ->andWhere('p.expires_at >= :expires_at')

@@ -46,4 +46,27 @@ class CharacterRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * @param array<string, mixed> $criteria
+     *
+     * @return list<Character>
+     */
+    public function findByIncludingDeleted(array $criteria): array
+    {
+        $filters = $this->getEntityManager()->getFilters();
+        $wasEnabled = $filters->isEnabled('soft_delete');
+
+        if ($wasEnabled) {
+            $filters->disable('soft_delete');
+        }
+
+        try {
+            return $this->findBy($criteria);
+        } finally {
+            if ($wasEnabled) {
+                $filters->enable('soft_delete');
+            }
+        }
+    }
 }

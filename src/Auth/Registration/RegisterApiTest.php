@@ -10,6 +10,7 @@ use App\Character\Appearance\RaceFactory;
 use App\Character\Character\CharacterFactory;
 use App\Character\Character\CharacterRepository;
 use App\Tests\Support\AbstractApiTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Messenger\SendEmailMessage;
@@ -119,6 +120,53 @@ class RegisterApiTest extends AbstractApiTestCase
         $data = $request->toArray(false);
         $this->assertArrayHasKey('detail', $data);
         $this->assertSame('Username already registered', $data['detail']);
+    }
+
+    #[DataProvider('deletedCharacterConflictProvider')]
+    public function testRegisterFailsWhenDeletedCharacterHoldsEmailOrUsername(
+        string $email,
+        string $username,
+        string $expectedDetail,
+    ): void {
+        CharacterFactory::new()->deleted()->create([
+            'email' => 'deleted@ecliptix.com',
+            'username' => 'deletedName',
+        ]);
+
+        $race = RaceFactory::createOne();
+        $hair = AppearanceOptionFactory::createOne(['race' => $race, 'type' => AppearanceTypeEnum::hair]);
+        $eyes = AppearanceOptionFactory::createOne(['race' => $race, 'type' => AppearanceTypeEnum::eyes]);
+        $mouth = AppearanceOptionFactory::createOne(['race' => $race, 'type' => AppearanceTypeEnum::mouth]);
+        $nose = AppearanceOptionFactory::createOne(['race' => $race, 'type' => AppearanceTypeEnum::nose]);
+        $ears = AppearanceOptionFactory::createOne(['race' => $race, 'type' => AppearanceTypeEnum::ears]);
+
+        $client = static::createClient();
+
+        $request = $client->request('POST', '/api/auth/register', [
+            'json' => [
+                'email' => $email,
+                'username' => $username,
+                'password' => 'SecurePass123!',
+                'raceId' => $race->getId(),
+                'hairId' => $hair->getId(),
+                'eyesId' => $eyes->getId(),
+                'mouthId' => $mouth->getId(),
+                'noseId' => $nose->getId(),
+                'earsId' => $ears->getId(),
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $this->assertSame($expectedDetail, $request->toArray(false)['detail']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function deletedCharacterConflictProvider(): iterable
+    {
+        yield 'email of a deleted character' => ['deleted@ecliptix.com', 'freshName', 'Email already registered'];
+        yield 'username of a deleted character' => ['fresh@ecliptix.com', 'deletedName', 'Username already registered'];
     }
 
     public function testRegisterFailsWithNonExistentAppearanceOption(): void

@@ -55,14 +55,14 @@ readonly class RegisterProcessor implements ProcessorInterface
         array $uriVariables = [],
         array $context = [],
     ): Response {
-        if (null !== $this->characterRepository->findOneBy(['email' => $data->getEmail()])) {
+        if ([] !== $this->characterRepository->findByIncludingDeleted(['email' => $data->getEmail()])) {
             $this->logger->warning('Want to register with same email', [
                 'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),
             ]);
             throw new EmailAlreadyRegisteredException($data->getEmail());
         }
 
-        if (null !== $this->characterRepository->findOneBy(['username' => $data->getUsername()])) {
+        if ([] !== $this->characterRepository->findByIncludingDeleted(['username' => $data->getUsername()])) {
             $this->logger->warning('Want to register with same username', [
                 'username' => $data->getUsername(),
                 'ip' => $this->requestStack->getCurrentRequest()?->getClientIp(),

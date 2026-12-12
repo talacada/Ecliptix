@@ -89,4 +89,28 @@ class RequestPasswordResetApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('description', $data);
         $this->assertSame('email: Email should be a valid email address.', $data['description']);
     }
+
+    public function testRequestPasswordResetForDeletedCharacterReturnsNeutralResponseAndCreatesNoToken(): void
+    {
+        $deleted = CharacterFactory::new()->deleted()->create(['email' => 'gone@ecliptix.com']);
+
+        $client = static::createClient();
+
+        $response = $client->request('POST', '/api/auth/request-password-reset', [
+            'json' => [
+                'email' => 'gone@ecliptix.com',
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertSame(
+            'If the email exists, a reset link has been sent.',
+            $response->toArray(false)['message'],
+        );
+
+        /** @var InMemoryTransport $transport */
+        $transport = static::getContainer()->get('messenger.transport.async');
+        $this->assertCount(0, $transport->getSent());
+        PasswordResetTokenFactory::assert()->count(0, ['character' => $deleted->getId()]);
+    }
 }
