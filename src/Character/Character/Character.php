@@ -25,6 +25,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
@@ -149,9 +150,18 @@ class Character implements PasswordAuthenticatedUserInterface, UserInterface, So
     /**
      * @var Collection<int, FriendRelation>
      */
-    #[Groups([self::READ_GROUP])]
     #[ORM\OneToMany(targetEntity: FriendRelation::class, mappedBy: 'character', orphanRemoval: true)]
     private Collection $friendsCollection;
+
+    /**
+     * Not persisted. Friend relations whose friend is not soft-deleted, filled by MineCharacterProvider.
+     * Serialized instead of the mapped collection, which would also expose relations to deleted friends.
+     *
+     * @var list<FriendRelation>
+     */
+    #[Groups([self::READ_GROUP])]
+    #[SerializedName('friendsCollection')]
+    private array $visibleFriendRelations = [];
 
     #[Groups([self::READ_PUBLIC_GROUP])]
     private bool $friends = false;
@@ -524,6 +534,22 @@ class Character implements PasswordAuthenticatedUserInterface, UserInterface, So
     public function setFriendsCollection(Collection $friendsCollection): void
     {
         $this->friendsCollection = $friendsCollection;
+    }
+
+    /**
+     * @return list<FriendRelation>
+     */
+    public function getVisibleFriendRelations(): array
+    {
+        return $this->visibleFriendRelations;
+    }
+
+    /**
+     * @param list<FriendRelation> $visibleFriendRelations
+     */
+    public function setVisibleFriendRelations(array $visibleFriendRelations): void
+    {
+        $this->visibleFriendRelations = $visibleFriendRelations;
     }
 
     public function isFriends(): bool

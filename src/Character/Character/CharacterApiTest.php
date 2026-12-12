@@ -446,4 +446,15 @@ class CharacterApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('detail', $data);
         $this->assertSame('Invalid hair_id', $data['detail']);
     }
+
+    public function testGetPublicCharacterOfDeletedCharacterReturnsNotFound(): void
+    {
+        $deleted = CharacterFactory::new()->deleted()->create();
+        $character = CharacterFactory::createOne();
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('GET', '/api/character/'.$deleted->getId());
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
 }

@@ -8,6 +8,8 @@ use App\Character\Character\CharacterFactory;
 use App\Item\Definition\ItemDefinitionFactory;
 use App\Tests\Support\AbstractApiTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Tester\CommandTester;
 
 class ShopRotationApiTest extends AbstractApiTestCase
 {
@@ -69,5 +71,19 @@ class ShopRotationApiTest extends AbstractApiTestCase
         $client->request('GET', '/api/shop/rotation');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function testGenerateRotationsCommandSkipsDeletedCharacters(): void
+    {
+        $active = CharacterFactory::createOne();
+        $deleted = CharacterFactory::new()->deleted()->create();
+
+        $application = new Application(static::bootKernel());
+        $tester = new CommandTester($application->find('app:shop:generate-rotations'));
+        $tester->execute([]);
+
+        $tester->assertCommandIsSuccessful();
+        ShopRotationFactory::assert()->count(1, ['character' => $active->getId()]);
+        ShopRotationFactory::assert()->count(0, ['character' => $deleted->getId()]);
     }
 }

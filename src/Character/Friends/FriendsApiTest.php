@@ -228,4 +228,18 @@ class FriendsApiTest extends AbstractApiTestCase
             $response->toArray(false)['friendsCollection'],
         );
     }
+
+    public function testAddingDeletedCharacterAsFriendReturnsNotFound(): void
+    {
+        $character = CharacterFactory::createOne();
+        $deleted = CharacterFactory::new()->deleted()->create();
+
+        $client = static::createAuthenticatedClient($character);
+        $client->request('POST', '/api/friends/'.$deleted->getId(), [
+            'json' => ['container' => 'equipped'],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        FriendRelationFactory::assert()->count(0, ['character' => $character->getId()]);
+    }
 }
