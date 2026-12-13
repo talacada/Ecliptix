@@ -14,6 +14,9 @@ use App\Item\Item\Item;
 use App\Item\Item\ItemFactory;
 use App\Tests\Support\AbstractApiTestCase;
 use App\Tests\Support\SoftDeleteAssertionsTrait;
+
+use function assert;
+
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
@@ -599,6 +602,7 @@ class CharacterInventoryApiTest extends AbstractApiTestCase
             ]),
         ]);
         $itemId = $inventory->getItem()->getId();
+        assert(null !== $itemId);
 
         $client = static::createAuthenticatedClient($character);
         $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/sell');
@@ -620,6 +624,7 @@ class CharacterInventoryApiTest extends AbstractApiTestCase
             ]),
         ]);
         $itemId = $inventory->getItem()->getId();
+        assert(null !== $itemId);
 
         $client = static::createAuthenticatedClient($character);
         $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/use');
@@ -641,6 +646,7 @@ class CharacterInventoryApiTest extends AbstractApiTestCase
             ]),
         ]);
         $itemId = $inventory->getItem()->getId();
+        assert(null !== $itemId);
 
         $client = static::createAuthenticatedClient($character);
         $client->request('POST', '/api/character/inventory/'.$inventory->getId().'/sell');

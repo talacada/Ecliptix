@@ -15,6 +15,9 @@ use App\Shop\Rotation\ShopRotationFactory;
 use App\Support\Economy\GameCostEnum;
 use App\Tests\Support\AbstractApiTestCase;
 use App\Tests\Support\SoftDeleteAssertionsTrait;
+
+use function assert;
+
 use Symfony\Component\HttpFoundation\Response;
 
 class CharacterApiTest extends AbstractApiTestCase
@@ -253,7 +256,7 @@ class CharacterApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('detail', $data);
         $this->assertSame('Invalid credentials', $data['detail']);
 
-        $this->assertSoftDeleted(Character::class, $character->getId());
+        $this->assertSoftDeleted(Character::class, (int) $character->getId());
     }
 
     public function testDeleteMineCharacterKeepsItsChildren(): void
@@ -274,19 +277,24 @@ class CharacterApiTest extends AbstractApiTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
         $characterId = $character->getId();
+        $friendId = $friend->getId();
+        assert(null !== $characterId);
+        assert(null !== $friendId);
 
         $client->request('DELETE', '/api/character');
         $this->assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
 
         $this->assertSoftDeleted(Character::class, $characterId);
-        $this->assertNotSoftDeleted(Character::class, $friend->getId());
+        $this->assertNotSoftDeleted(Character::class, $friendId);
 
         CharacterInventoryFactory::assert()->count(1, ['character' => $characterId]);
         ActiveElixirFactory::assert()->count(1, ['character' => $characterId]);
         ShopRotationFactory::assert()->count(1, ['character' => $characterId]);
+        /** @var FriendRelationRepository $friendRelationRepository */
+        $friendRelationRepository = static::getContainer()->get(FriendRelationRepository::class);
         $this->assertSame(
             1,
-            static::getContainer()->get(FriendRelationRepository::class)->count(['character' => $characterId]),
+            $friendRelationRepository->count(['character' => $characterId]),
         );
     }
 

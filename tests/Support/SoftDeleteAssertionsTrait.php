@@ -63,6 +63,9 @@ trait SoftDeleteAssertionsTrait
             sprintf('%s does not implement %s.', $entityClass, SoftDeletableInterface::class),
         );
 
-        return static::getContainer()->get(EntityManagerInterface::class);
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+
+        return $entityManager;
     }
 }

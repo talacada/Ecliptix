@@ -22,7 +22,10 @@ class DeleteCharacterProcessor implements ProcessorInterface
     ) {
     }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = [])
+    /**
+     * @param Character $data
+     */
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
         $data->softDelete();
         $this->entityManager->flush();
@@ -30,5 +33,7 @@ class DeleteCharacterProcessor implements ProcessorInterface
         $this->logger->info('Character deleted.', [
             'characterId' => $data->getId(),
         ]);
+
+        return null;
     }
 }
