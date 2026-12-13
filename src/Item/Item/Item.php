@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Item\Item;
 
 use App\Item\Definition\ItemDefinition;
+use App\Support\SoftDelete\SoftDeletableInterface;
+use App\Support\SoftDelete\SoftDeletableTrait;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ItemRepository::class)]
-class Item
+class Item implements SoftDeletableInterface
 {
+    // This is importing all properties and methods from trait - $deletedAt and softDelete(), isDeleted(), getDeletedAt().
+    use SoftDeletableTrait;
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

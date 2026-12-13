@@ -116,4 +116,21 @@ class VerifyEmailApiTest extends AbstractApiTestCase
         $this->assertArrayHasKey('detail', $data);
         $this->assertSame('The data is not a valid "Symfony\Component\Uid\Uuid" string representation.', $data['detail']);
     }
+
+    public function testVerifyEmailFailsWithTokenOfDeletedCharacter(): void
+    {
+        $character = CharacterFactory::new()->deleted()->create();
+        $token = EmailVerificationTokenFactory::createOne(['character' => $character]);
+
+        $client = static::createClient();
+
+        $request = $client->request('POST', '/api/auth/verify-email', [
+            'json' => [
+                'token' => $token->getToken(),
+            ],
+        ]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $this->assertSame('Invalid or expired token.', $request->toArray(false)['detail']);
+    }
 }

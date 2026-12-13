@@ -190,4 +190,26 @@ class LeaderboardApiTest extends AbstractApiTestCase
 
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
+
+    public function testLeaderboardSkipsDeletedCharacters(): void
+    {
+        $deleted = CharacterFactory::new()->deleted()->create(['prestigePoints' => 500, 'username' => 'deletedLeader']);
+        CharacterFactory::createOne(['prestigePoints' => 30]);
+        CharacterFactory::createOne(['prestigePoints' => 20]);
+        $character = CharacterFactory::createOne(['prestigePoints' => 100]);
+
+        $client = static::createAuthenticatedClient($character);
+        $response = $client->request('GET', '/api/leaderboard');
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $data = $response->toArray(false);
+        $this->assertSame(3, $data['totalItems']);
+        $this->assertCount(3, $data['items']);
+        $this->assertSame($character->getId(), $data['items'][0]['character']['id']);
+        $this->assertSame(1, $data['items'][0]['rank']);
+
+        $ids = array_map(static fn (array $item): int => $item['character']['id'], $data['items']);
+        $this->assertNotContains($deleted->getId(), $ids);
+    }
 }
