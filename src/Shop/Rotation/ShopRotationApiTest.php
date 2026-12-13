@@ -7,9 +7,9 @@ namespace App\Shop\Rotation;
 use App\Character\Character\CharacterFactory;
 use App\Item\Definition\ItemDefinitionFactory;
 use App\Tests\Support\AbstractApiTestCase;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpFoundation\Response;
 
 class ShopRotationApiTest extends AbstractApiTestCase
 {

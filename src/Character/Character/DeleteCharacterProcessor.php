@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Character\Character;
 
 use ApiPlatform\Metadata\Operation;
@@ -14,10 +16,11 @@ use Psr\Log\LoggerInterface;
 #[WithMonologChannel('game')]
 class DeleteCharacterProcessor implements ProcessorInterface
 {
-	public function __construct(
+    public function __construct(
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
-    ) {}
+    ) {
+    }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = [])
     {

@@ -45,7 +45,7 @@ class CharacterInventorySellProcessor implements ProcessorInterface
         } else {
             $soldGold = $data->getGoldSellPrice();
             $soldDiamonds = $data->getDiamondSellPrice();
-            //Item will be SOFT deleted but inventory HARD deleted
+            // Item will be SOFT deleted but inventory HARD deleted
             $data->getItem()->softDelete();
             $this->entityManager->remove($data);
         }

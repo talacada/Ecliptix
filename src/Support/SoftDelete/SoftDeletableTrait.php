@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support\SoftDelete;
 
 use DateTimeImmutable;
@@ -17,14 +19,14 @@ trait SoftDeletableTrait
 
     public function softDelete(): void
     {
-        if ($this->deletedAt === null) {
+        if (null === $this->deletedAt) {
             $this->deletedAt = new DateTimeImmutable();
         }
     }
 
     public function isDeleted(): bool
     {
-        return $this->deletedAt !== null;
+        return null !== $this->deletedAt;
     }
 
     public function getDeletedAt(): ?DateTimeImmutable
