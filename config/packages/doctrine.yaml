@@ -45,6 +45,12 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Auth'
                 prefix: 'App\Auth'
                 alias: Auth
+            Achievement:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Achievement'
+                prefix: 'App\Achievement'
+                alias: Achievement
 
 when@test:
     doctrine:

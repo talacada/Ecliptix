@@ -15,9 +15,9 @@ Po každém kroku jde aplikaci spustit a ověřit. Po kroku `make ready` a commi
 
 ## Krok 1: Migrace
 
-- [ ] `config/packages/doctrine.yaml`: přidej mapping `Achievement` (stejně jako `Shop`). Bez toho Doctrine entity neuvidí.
-- [ ] `src/Achievement/Definition/AchievementConditionEnum`: `EquipFirstItem`, `EquipAllSlots`, `FullBackpack`
-- [ ] `src/Achievement/Definition/AchievementDefinition` + repository
+- [x] `config/packages/doctrine.yaml`: přidej mapping `Achievement` (stejně jako `Shop`). Bez toho Doctrine entity neuvidí.
+- [x] `src/Achievement/Definition/AchievementConditionEnum`: `EquipFirstItem`, `EquipAllSlots`, `FullBackpack`
+- [x] `src/Achievement/Definition/AchievementDefinition` + repository
   - `code` (unique), `name`, `description`, `conditionType`, `threshold`
   - `series` (null), `seriesOrder` (null), unique `(series, seriesOrder)`
   - `rewardGold`, `rewardDiamonds`
