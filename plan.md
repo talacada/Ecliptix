@@ -21,10 +21,10 @@ Po každém kroku jde aplikaci spustit a ověřit. Po kroku `make ready` a commi
   - `code` (unique), `name`, `description`, `conditionType`, `threshold`
   - `series` (null), `seriesOrder` (null), unique `(series, seriesOrder)`
   - `rewardGold`, `rewardDiamonds`
-- [ ] `src/Achievement/Progress/CharacterAchievement` + repository
+- [x] `src/Achievement/Progress/CharacterAchievement` + repository
   - `character`, `definition`, `unlockedAt`, `claimedAt` (null)
   - unique `(character, definition)`
-- [ ] `make migration`, v SQL ručně doplň CHECK: `series` a `series_order` jsou obě null, nebo obě vyplněné
+- [x] `make migration`, v SQL ručně doplň CHECK: `series` a `series_order` jsou obě null, nebo obě vyplněné
 - [ ] `make migrate`
 - [ ] Factories: `AchievementDefinitionFactory`, `CharacterAchievementFactory`
 
