@@ -8,7 +8,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: AchievementDefinitionRepository::class)]
-#[ORM\UniqueConstraint(columns: ['series', 'series_order'])]
+#[ORM\UniqueConstraint(columns: ['series_id', 'series_order'])]
 class AchievementDefinition
 {
     #[ORM\Id]
@@ -31,8 +31,9 @@ class AchievementDefinition
     #[ORM\Column(nullable: true)]
     private ?int $threshold = null;
 
-    #[ORM\Column(length: 100, nullable: true)]
-    private ?string $series = null;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?AchievementSeries $series = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $seriesOrder = null;
@@ -108,12 +109,12 @@ class AchievementDefinition
         return $this;
     }
 
-    public function getSeries(): ?string
+    public function getSeries(): ?AchievementSeries
     {
         return $this->series;
     }
 
-    public function setSeries(?string $series): static
+    public function setSeries(?AchievementSeries $series): static
     {
         $this->series = $series;
 

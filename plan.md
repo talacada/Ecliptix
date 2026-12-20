@@ -25,10 +25,26 @@ Po každém kroku jde aplikaci spustit a ověřit. Po kroku `make ready` a commi
   - `character`, `definition`, `unlockedAt`, `claimedAt` (null)
   - unique `(character, definition)`
 - [x] `make migration`, v SQL ručně doplň CHECK: `series` a `series_order` jsou obě null, nebo obě vyplněné
-- [ ] `make migrate`
+- [x] `make migrate`
 - [ ] Factories: `AchievementDefinitionFactory`, `CharacterAchievementFactory`
 
 Entity generuj podle CLAUDE.md (plný název třídy, repository přesunout k entitě).
+
+**Hotovo, když:** `php bin/console doctrine:schema:validate` projde.
+
+## Krok 1b: Tabulka sérií
+
+Krok 1 je hotový se `series` jako stringem, takže tohle je navazující změna.
+
+- [x] `src/Achievement/Definition/AchievementSeries` + repository
+  - `code` (unique, např. `fighter`, po nasazení se nemění), `name`, `description`
+- [x] `AchievementDefinition`: `series` přestane být string a stane se `ManyToOne` na `AchievementSeries` (nullable, `JoinColumn` bez cascade), `seriesOrder` zůstává
+- [x] `make migration`: smaže se sloupec `series`, přidá se `series_id`
+  - Postgres při smazání sloupce zruší i starý CHECK a unique index, zkontroluj to v SQL
+  - nový unique `(series_id, series_order)`
+  - CHECK znovu ručně: `series_id` a `series_order` jsou obě null, nebo obě vyplněné
+- [x] `make migrate`
+- [ ] `AchievementSeriesFactory`, `AchievementDefinitionFactory` upravit na novou relaci
 
 **Hotovo, když:** `php bin/console doctrine:schema:validate` projde.
 
@@ -36,11 +52,14 @@ Entity generuj podle CLAUDE.md (plný název třídy, repository přesunout k en
 
 `GET /api/character/achievements`, `ROLE_USER`. Zatím bez progressu.
 
-- [ ] `src/Achievement/AchievementView`: API resource (DTO), read group `achievement:read`
-  - `code`, `name`, `description`, `series`, `seriesOrder`, `rewardGold`, `rewardDiamonds`
+- [x] `src/Achievement/AchievementViewDTO` a `AchievementStatusEnum`: pole, read group `achievement:read`, `buildDto()` odvodí `status`
+  - `code`, `name`, `description`, `rewardGold`, `rewardDiamonds`
+  - `series` (vnořený `AchievementSeriesViewDTO` s `code`, `name`, `description`, nebo null) a `seriesOrder`
+- [x] `src/Achievement/AchievementSeriesViewDTO`: `code`, `name`, `description`, vlastní `READ_GROUP`
   - `status`, `unlockedAt`, `claimedAt`
-- [ ] `src/Achievement/AchievementProvider`: všechny definice + záznamy přihlášené postavy (`LoggedInCharacter`), spojit do `AchievementView`
-- [ ] Na záznamy postavy jeden dotaz, ne dotaz na každou definici
+- [ ] Přidat na `AchievementViewDTO` atribut `#[ApiResource]` s `GetCollection` (až bude provider); do `normalizationContext` dát `AchievementViewDTO::READ_GROUP` i `AchievementSeriesViewDTO::READ_GROUP`
+- [ ] `src/Achievement/AchievementProvider`: všechny definice + záznamy přihlášené postavy (`LoggedInCharacter`), spojit do `AchievementViewDTO`
+- [ ] Na záznamy postavy jeden dotaz, ne dotaz na každou definici; sérii načti `join` s definicí, ať nevzniká N+1
 - [ ] `AchievementApiTest`
   - bez tokenu 401
   - vrací všechny definice se stavem `locked`
@@ -87,10 +106,10 @@ Prodej trigger nepotřebuje, itemy jen ubírá.
 
 ## Krok 5: Claim
 
-`POST /api/character/achievements/{code}/claim`, bez body (`deserialize: false`, vzor sell v `CharacterInventory`). Vrací `AchievementView`.
+`POST /api/character/achievements/{code}/claim`, bez body (`deserialize: false`, vzor sell v `CharacterInventory`). Vrací `AchievementViewDTO`.
 
 - [ ] `AchievementNotUnlockedException`, `AchievementAlreadyClaimedException` (extends `DomainException`)
-- [ ] `Post` operace na `AchievementView`, identifikátor `code`
+- [ ] `Post` operace na `AchievementViewDTO`, identifikátor `code`
 - [ ] `src/Achievement/Progress/AchievementClaimProcessor`
   - v transakci (`wrapInTransaction`)
   - `refresh` s `LockMode::PESSIMISTIC_WRITE` na achievement i postavu, ať nepracuješ se starými daty
@@ -112,17 +131,17 @@ Checker se v tomhle kroku nemění.
 
 ## Krok 7: Série a progress
 
-- [ ] Checker: achievement v sérii jde odemknout až po předchozím
+- [ ] Checker: achievement v sérii jde odemknout až po předchozím (stejné `series`, `seriesOrder - 1`)
 - [ ] Checker: po odemčení N hned zkusí N+1 (splní-li víc stupňů, dostane je najednou)
 - [ ] Testy (série z factory, např. `EquipAllSlots` s thresholdy 1, 3, 7): série nejde přeskočit; catch-up odemkne víc najednou
-- [ ] `AchievementView`: `progress { current, target }` z evaluatoru
+- [ ] `AchievementViewDTO`: `progress { current, target }` z evaluatoru
 
 **Hotovo, když:** testy série projdou a GET ukazuje progress.
 
 ## Krok 8: Data a backfill
 
-- [ ] `src/Support/Story/AchievementStory`, přidat do `AppStory`: `equip_first_item` (1), `equip_all_slots` (7), `full_backpack`
-- [ ] Datová migrace pro produkci, idempotentní podle `code`
+- [ ] `src/Support/Story/AchievementStory`, přidat do `AppStory`: `equip_first_item` (1), `equip_all_slots` (7), `full_backpack`; série se vytvoří dřív než definice
+- [ ] Datová migrace pro produkci, idempotentní podle `code` (série i definic)
 - [ ] `app:achievement:evaluate-all`: projde všechny postavy a triggery (vzor `GenerateShopRotationsCommand`)
 - [ ] Test commandu
 - [ ] `CLAUDE.md`: doplnit `src/Achievement/`
@@ -146,7 +165,7 @@ Výhry se spočítají z historie zápasů, žádné počítadlo na `Character`.
 - `FightsWon` + trigger `FightWon`
 - `FightsWonEvaluator`: `COUNT` vyhraných zápasů postavy z historie
 - Dispatch `FightWon` po uložení zápasu
-- Definice `wins_1`, `wins_5`, `wins_50`, `wins_100` (série `wins`), potom spustit `app:achievement:evaluate-all`
+- Definice `wins_1`, `wins_5`, `wins_50`, `wins_100` (série `fighter`, tu je potřeba založit dřív), potom spustit `app:achievement:evaluate-all`
 
 ## Později
 
