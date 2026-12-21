@@ -34,18 +34,15 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/character/{id}',
             requirements: ['id' => '\d+'],
             normalizationContext: ['groups' => self::READ_PUBLIC_GROUP],
-            security: 'is_granted("ROLE_USER")',
             provider: PublicCharacterProvider::class,
         ),
         new Get(
             uriTemplate: '/character',
-            security: 'is_granted("ROLE_USER")',
             provider: MineCharacterProvider::class,
         ),
         new Patch(
             uriTemplate: '/character',
             denormalizationContext: ['groups' => self::UPDATE_GROUP],
-            security: 'is_granted("ROLE_USER")',
             validationContext: ['groups' => ['Default', self::UPDATE_GROUP]],
             read: true,
             provider: MineCharacterProvider::class,
@@ -53,13 +50,13 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Delete(
             uriTemplate: '/character',
-            security: 'is_granted("ROLE_USER")',
             read: true,
             provider: MineCharacterProvider::class,
             processor: DeleteCharacterProcessor::class,
         ),
     ],
     normalizationContext: ['groups' => [self::READ_GROUP]],
+    security: 'is_granted("ROLE_USER")',
 )]
 #[ORM\Entity(repositoryClass: CharacterRepository::class)]
 #[ORM\Table(name: 'character')]

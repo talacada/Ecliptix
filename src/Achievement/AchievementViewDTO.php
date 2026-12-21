@@ -4,11 +4,23 @@ declare(strict_types=1);
 
 namespace App\Achievement;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
 use App\Achievement\Definition\AchievementDefinition;
 use App\Achievement\Progress\CharacterAchievement;
 use DateTimeImmutable;
 use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            uriTemplate: '/achievements',
+            normalizationContext: ['groups' => self::READ_GROUP, AchievementSeriesViewDTO::READ_GROUP],
+            provider: AchievementProvider::class,
+        )
+    ],
+    security: 'is_granted("ROLE_USER")',
+)]
 class AchievementViewDTO
 {
     public const string READ_GROUP = 'achievement:read';
