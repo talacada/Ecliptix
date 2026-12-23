@@ -17,14 +17,4 @@ class CharacterAchievementRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, CharacterAchievement::class);
     }
-
-	public function getMappedAchievements(Character $character): array
-	{
-        return $this->createQueryBuilder('a')
-            ->join('a.definition', 'definition')
-            ->where('a.character = :character')
-            ->setParameter('character', $character)
-            ->getQuery()
-            ->getResult();
-	}
 }

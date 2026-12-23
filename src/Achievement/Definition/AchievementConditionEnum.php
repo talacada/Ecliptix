@@ -9,4 +9,5 @@ enum AchievementConditionEnum: string
     case EquipFirstItem = "EquipFirstItem";
     case EquipAllSlots = "EquipAllSlots";
     case FullBackpack = "FullBackpack";
+    case FightsWon = "FightsWon";
 }

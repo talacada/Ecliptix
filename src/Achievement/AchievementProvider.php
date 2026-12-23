@@ -4,6 +4,7 @@ namespace App\Achievement;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
+use App\Achievement\Definition\AchievementDefinitionRepository;
 use App\Achievement\Progress\CharacterAchievementRepository;
 use App\Character\Character\LoggedInCharacter;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,13 +16,14 @@ class AchievementProvider implements ProviderInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggedInCharacter $loggedInCharacter,
         private readonly CharacterAchievementRepository $characterAchievementRepository,
+        private readonly AchievementDefinitionRepository $achievementDefinitionRepository,
     ){}
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
         $character = $this->loggedInCharacter->getCharacter();
 
-        $data = $this->characterAchievementRepository->getMappedAchievements($character);
+        $data = $this->achievementDefinitionRepository->getMappedAchievements($character);
 
         dd($data);
 
