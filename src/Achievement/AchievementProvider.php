@@ -23,10 +23,9 @@ class AchievementProvider implements ProviderInterface
     {
         $character = $this->loggedInCharacter->getCharacter();
 
-        $data = $this->achievementDefinitionRepository->getMappedAchievements($character);
+        $allAchievements = $this->achievementDefinitionRepository->findAll();
+        $characterProgress = $this->characterAchievementRepository->findBy(['character' => $character]);
 
-        dd($data);
-
-        //Todo pokracovat tady. Ziskat vsechny definice. Zjistit progres aktualne prihlaseenho hrace. Spojit asi do kolekce a vratit.
+        //TODO pair together and make dto collection
     }
 }
