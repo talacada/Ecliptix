@@ -23,9 +23,31 @@ class AchievementProvider implements ProviderInterface
     {
         $character = $this->loggedInCharacter->getCharacter();
 
-        $allAchievements = $this->achievementDefinitionRepository->findAll();
+        $allDefinitions = $this->achievementDefinitionRepository->findAll();
         $characterProgress = $this->characterAchievementRepository->findBy(['character' => $character]);
 
+        $achievementsTogether = $this->pairAchievementDefinitionWithUser($allDefinitions, $characterProgress);
+
+        return $achievementsTogether;
         //TODO pair together and make dto collection
+    }
+
+    private function pairAchievementDefinitionWithUser(array $achievementDefinitions, array $characterAchievements): array
+    {
+        $achievements = [];
+        foreach ($achievementDefinitions as $achievementDefinition) {
+            $pair = null;
+            foreach ($characterAchievements as $characterAchievement) {
+                if ($achievementDefinition === $characterAchievement->getDefinition()) {
+                    $pair = $characterAchievement;
+                    break;
+                }
+            }
+            $dto = new AchievementViewDTO();
+            $dto->buildDto($achievementDefinition, $pair);
+            $achievements[] = $dto;
+        }
+
+        return $achievements;
     }
 }

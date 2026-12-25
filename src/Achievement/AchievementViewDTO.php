@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     operations: [
         new GetCollection(
             uriTemplate: '/achievements',
-            normalizationContext: ['groups' => self::READ_GROUP, AchievementSeriesViewDTO::READ_GROUP],
+            normalizationContext: ['groups' => [self::READ_GROUP, AchievementSeriesViewDTO::READ_GROUP]],
             provider: AchievementProvider::class,
         )
     ],
@@ -63,23 +63,24 @@ class AchievementViewDTO
         $this->code = $definition->getCode();
         $this->name = $definition->getName();
         $this->description = $definition->getDescription();
+        $this->rewardGold = $definition->getRewardGold();
+        $this->rewardDiamonds = $definition->getRewardDiamonds();
+
         $series = $definition->getSeries();
         if (null !== $series) {
             $this->series = new AchievementSeriesViewDTO();
             $this->series->buildDto($series);
+            $this->seriesOrder = $definition->getSeriesOrder();
         }
-        $this->seriesOrder = $definition->getSeriesOrder();
-        $this->rewardGold = $definition->getRewardGold();
-        $this->rewardDiamonds = $definition->getRewardDiamonds();
 
         if (null === $characterAchievement) {
             $this->status = AchievementStatusEnum::Locked;
-
             return;
         }
 
         $this->unlockedAt = $characterAchievement->getUnlockedAt();
         $this->claimedAt = $characterAchievement->getClaimedAt();
+        //TODO prepsat
         $this->status = null === $this->claimedAt ? AchievementStatusEnum::Unlocked : AchievementStatusEnum::Claimed;
     }
 
@@ -132,4 +133,55 @@ class AchievementViewDTO
     {
         return $this->claimedAt;
     }
+
+    public function setCode(string $code): void
+    {
+        $this->code = $code;
+    }
+
+    public function setName(string $name): void
+    {
+        $this->name = $name;
+    }
+
+    public function setDescription(string $description): void
+    {
+        $this->description = $description;
+    }
+
+    public function setSeries(?AchievementSeriesViewDTO $series): void
+    {
+        $this->series = $series;
+    }
+
+    public function setSeriesOrder(?int $seriesOrder): void
+    {
+        $this->seriesOrder = $seriesOrder;
+    }
+
+    public function setRewardGold(int $rewardGold): void
+    {
+        $this->rewardGold = $rewardGold;
+    }
+
+    public function setRewardDiamonds(int $rewardDiamonds): void
+    {
+        $this->rewardDiamonds = $rewardDiamonds;
+    }
+
+    public function setStatus(AchievementStatusEnum $status): void
+    {
+        $this->status = $status;
+    }
+
+    public function setUnlockedAt(?DateTimeImmutable $unlockedAt): void
+    {
+        $this->unlockedAt = $unlockedAt;
+    }
+
+    public function setClaimedAt(?DateTimeImmutable $claimedAt): void
+    {
+        $this->claimedAt = $claimedAt;
+    }
+
 }

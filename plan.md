@@ -58,8 +58,8 @@ Krok 1 je hotový se `series` jako stringem, takže tohle je navazující změna
 - [x] `src/Achievement/AchievementSeriesViewDTO`: `code`, `name`, `description`, vlastní `READ_GROUP`
   - `status`, `unlockedAt`, `claimedAt`
 - [x] Přidat na `AchievementViewDTO` atribut `#[ApiResource]` s `GetCollection` (až bude provider); do `normalizationContext` dát `AchievementViewDTO::READ_GROUP` i `AchievementSeriesViewDTO::READ_GROUP`
-- [ ] `src/Achievement/AchievementProvider`: všechny definice + záznamy přihlášené postavy (`LoggedInCharacter`), spojit do `AchievementViewDTO`
-- [ ] Na záznamy postavy jeden dotaz, ne dotaz na každou definici; sérii načti `join` s definicí, ať nevzniká N+1
+- [x] `src/Achievement/AchievementProvider`: všechny definice + záznamy přihlášené postavy (`LoggedInCharacter`), spojit do `AchievementViewDTO`
+- [x] Na záznamy postavy jeden dotaz, ne dotaz na každou definici; sérii načti `join` s definicí, ať nevzniká N+1
 - [ ] `AchievementApiTest`
   - bez tokenu 401
   - vrací všechny definice se stavem `locked`
