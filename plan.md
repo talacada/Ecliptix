@@ -44,7 +44,7 @@ Krok 1 je hotový se `series` jako stringem, takže tohle je navazující změna
   - nový unique `(series_id, series_order)`
   - CHECK znovu ručně: `series_id` a `series_order` jsou obě null, nebo obě vyplněné
 - [x] `make migrate`
-- [ ] `AchievementSeriesFactory`, `AchievementDefinitionFactory` upravit na novou relaci
+- [x] `AchievementSeriesFactory`, `AchievementDefinitionFactory` upravit na novou relaci
 
 **Hotovo, když:** `php bin/console doctrine:schema:validate` projde.
 
