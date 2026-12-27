@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(
     operations: [
         new GetCollection(
-            uriTemplate: '/achievements',
+            uriTemplate: '/character/achievements',
             normalizationContext: ['groups' => [self::READ_GROUP, AchievementSeriesViewDTO::READ_GROUP]],
             provider: AchievementProvider::class,
         )

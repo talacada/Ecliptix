@@ -26,7 +26,7 @@ Po každém kroku jde aplikaci spustit a ověřit. Po kroku `make ready` a commi
   - unique `(character, definition)`
 - [x] `make migration`, v SQL ručně doplň CHECK: `series` a `series_order` jsou obě null, nebo obě vyplněné
 - [x] `make migrate`
-- [ ] Factories: `AchievementDefinitionFactory`, `CharacterAchievementFactory`
+- [x] Factories: `AchievementDefinitionFactory`, `CharacterAchievementFactory`
 
 Entity generuj podle CLAUDE.md (plný název třídy, repository přesunout k entitě).
 
@@ -60,7 +60,7 @@ Krok 1 je hotový se `series` jako stringem, takže tohle je navazující změna
 - [x] Přidat na `AchievementViewDTO` atribut `#[ApiResource]` s `GetCollection` (až bude provider); do `normalizationContext` dát `AchievementViewDTO::READ_GROUP` i `AchievementSeriesViewDTO::READ_GROUP`
 - [x] `src/Achievement/AchievementProvider`: všechny definice + záznamy přihlášené postavy (`LoggedInCharacter`), spojit do `AchievementViewDTO`
 - [x] Na záznamy postavy jeden dotaz, ne dotaz na každou definici; sérii načti `join` s definicí, ať nevzniká N+1
-- [ ] `AchievementApiTest`
+- [x] `AchievementApiTest`
   - bez tokenu 401
   - vrací všechny definice se stavem `locked`
   - s existujícím záznamem vrací `unlocked` a `unlockedAt`
