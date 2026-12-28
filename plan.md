@@ -70,8 +70,8 @@ Krok 1 je hotový se `series` jako stringem, takže tohle je navazující změna
 
 ## Krok 3: Checker a první evaluator
 
-- [ ] `AchievementTriggerEnum`: `InventoryChanged`
-- [ ] `src/Achievement/Condition/AchievementConditionEvaluatorInterface` (s `#[AutoconfigureTag]`)
+- [x] `AchievementTriggerEnum`: `InventoryChanged`
+- [x] `src/Achievement/Condition/AchievementConditionEvaluatorInterface` (s `#[AutoconfigureTag]`)
 
 ```php
 public function supports(): AchievementConditionEnum;
