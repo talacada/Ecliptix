@@ -80,7 +80,7 @@ public function getCurrent(Character $character): int;
 public function getTarget(Character $character, AchievementDefinition $definition): int;
 ```
 
-- [ ] `EquipFirstItemEvaluator`: počet vybavených itemů, cíl `threshold`
+- [x] `EquipFirstItemEvaluator`: počet vybavených itemů, cíl `threshold`
 - [ ] `src/Achievement/AchievementChecker::check(Character $character, AchievementTriggerEnum $trigger): void`
   - evaluatory přes `#[AutowireIterator]`
   - jen definice, které postava ještě nemá

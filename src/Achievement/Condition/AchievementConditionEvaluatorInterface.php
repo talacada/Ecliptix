@@ -6,7 +6,9 @@ use App\Achievement\AchievementTriggerEnum;
 use App\Achievement\Definition\AchievementConditionEnum;
 use App\Achievement\Definition\AchievementDefinition;
 use App\Character\Character\Character;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
+#[AutoconfigureTag]
 interface AchievementConditionEvaluatorInterface
 {
     public function supports(): AchievementConditionEnum;
