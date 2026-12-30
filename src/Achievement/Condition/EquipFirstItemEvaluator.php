@@ -6,6 +6,7 @@ namespace App\Achievement\Condition;
 
 use App\Achievement\AchievementTriggerEnum;
 use App\Achievement\Definition\AchievementConditionEnum;
+use App\Achievement\Definition\AchievementDefinition;
 use App\Character\Character\Character;
 use App\Character\Inventory\CharacterInventoryRepository;
 
