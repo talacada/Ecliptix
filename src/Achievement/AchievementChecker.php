@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Achievement;
 
 use App\Achievement\Condition\AchievementConditionEvaluatorInterface;
@@ -7,6 +9,8 @@ use App\Achievement\Definition\AchievementDefinitionRepository;
 use App\Character\Character\Character;
 use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Attribute\WithMonologChannel;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 #[WithMonologChannel('game')]
 final readonly class AchievementChecker
@@ -25,9 +29,24 @@ final readonly class AchievementChecker
 
     public function check(Character $character, AchievementTriggerEnum $trigger): void
     {
-        // 1. vyber evaluatory pro $trigger do mapy: supports()->value => evaluator
-        // 2. prázdná mapa → return, bez dotazu do DB
-        // 3. načti kandidáty přes findNotUnlocked()
+        $evaluatorsByCondition = [];
+        $conditions = [];
+
+        foreach ($this->evaluators as $evaluator) {
+            if ($evaluator->trigger() !== $trigger) {
+                continue;
+            }
+
+            $condition = $evaluator->supports();
+            $conditions[] = $condition;
+            $evaluatorsByCondition[$condition->value] = $evaluator;
+        }
+
+        if (empty($evaluatorsByCondition)) {
+            return;
+        }
+
+        $definitions = $this->achievementDefinitionRepository->findNotUnlocked($character, $conditions);
         // 4. pro každou definici:
         //      najdi evaluator podle conditionType
         //      current < target → continue
