@@ -6,7 +6,9 @@ namespace App\Achievement;
 
 use App\Achievement\Condition\AchievementConditionEvaluatorInterface;
 use App\Achievement\Definition\AchievementDefinitionRepository;
+use App\Achievement\Progress\CharacterAchievement;
 use App\Character\Character\Character;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
@@ -47,11 +49,37 @@ final readonly class AchievementChecker
         }
 
         $definitions = $this->achievementDefinitionRepository->findNotUnlocked($character, $conditions);
-        // 4. pro každou definici:
-        //      najdi evaluator podle conditionType
-        //      current < target → continue
-        //      vytvoř CharacterAchievement s unlockedAt, persist
-        // 5. nic se neodemklo → return
-        // 6. jeden flush() a až po něm logy
+        $unlocked = [];
+        $now = new DateTimeImmutable();
+
+        foreach ($definitions as $definition) {
+            $evaluator = $evaluatorsByCondition[$definition->getConditionType()->value];
+
+            if ($evaluator->getCurrent($character) < $evaluator->getTarget($character, $definition)) {
+                continue;
+            }
+
+            $characterAchievement = new CharacterAchievement();
+            $characterAchievement->setCharacter($character);
+            $characterAchievement->setDefinition($definition);
+            $characterAchievement->setUnlockedAt($now);
+
+            $unlocked[] = $characterAchievement;
+
+            $this->entityManager->persist($characterAchievement);
+        }
+
+        if ($unlocked === []) {
+            return;
+        }
+
+        $this->entityManager->flush();
+
+        foreach ($unlocked as $characterAchievement) {
+            $this->logger->info('Achievement unlocked', [
+                'characterId' => $character->getId(),
+                'achievementCode' => $characterAchievement->getDefinition()->getCode(),
+            ]);
+        }
     }
 }
